@@ -3,44 +3,258 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Security Log Analyzer</title>
+    <title>ThreatLens | Cybersecurity Command Center</title>
+    <meta name="description" content="AI-driven security log analyzer dashboard" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.3/jspdf.umd.min.js"></script>
   </head>
   <body>
-    <main>
-      <h1>AI-Based Security Log Analyzer</h1>
-      <p>Upload a CSV file containing security events and review anomaly predictions.</p>
+    <div class="background-shapes">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
 
-      <form id="upload-form" enctype="multipart/form-data">
-        <input type="file" name="file" accept=".csv" />
-        <button type="submit">Analyze Logs</button>
-      </form>
+    <div class="app-shell">
+      <aside class="sidebar glass-card">
+        <div class="brand">
+          <div class="brand-icon">🛡️</div>
+          <div>
+            <h2>ThreatLens</h2>
+            <p>Security Command Center</p>
+          </div>
+        </div>
 
-      <button id="train-btn" type="button">Train Model</button>
-      <div id="summary"></div>
-      <div id="results"></div>
-    </main>
+        <nav class="nav-links">
+          <a class="active" href="#">Dashboard</a>
+          <a href="#upload-section">Upload</a>
+          <a href="#results-section">Investigations</a>
+          <a href="#settings-panel">Settings</a>
+        </nav>
 
-    <script>
-      const form = document.getElementById('upload-form');
-      const results = document.getElementById('results');
-      const summary = document.getElementById('summary');
+        <div class="sidebar-footer">
+          <p>AI-powered anomaly insights</p>
+          <button id="toggle-settings" class="ghost-btn">Open Settings</button>
+        </div>
+      </aside>
 
-      form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const formData = new FormData(form);
-        const response = await fetch('/analyze', { method: 'POST', body: formData });
-        const data = await response.json();
-        summary.innerHTML = `<h2>Summary</h2><p>Total: ${data.summary.total} | Suspicious: ${data.summary.suspicious} | Normal: ${data.summary.normal}</p>`;
-        results.innerHTML = '<h2>Analysis Results</h2>' + data.results.map(item => `<div class="card"><strong>${item.label}</strong> - ${item.source} - ${item.message}</div>`).join('');
-      });
+      <main class="main-panel">
+        <header class="topbar glass-card">
+          <div>
+            <p class="eyebrow">Live Monitoring</p>
+            <h1>AI-Based Security Log Analyzer</h1>
+          </div>
+          <div class="topbar-actions">
+            <button id="refresh-btn" class="ghost-btn">Refresh</button>
+            <button id="hero-train" class="secondary-btn">Train Model</button>
+          </div>
+        </header>
 
-      document.getElementById('train-btn').addEventListener('click', async () => {
-        const response = await fetch('/train');
-        const data = await response.json();
-        summary.innerHTML = `<p>${data.status}: ${data.saved_to}</p>`;
-        results.innerHTML = '';
-      });
-    </script>
+        <section class="hero glass-card">
+          <div class="hero-copy">
+            <p class="eyebrow">Enterprise-grade threat visibility</p>
+            <h2>Detect suspicious activity in seconds with intelligent automation.</h2>
+            <p>Upload your CSV log data, review the analysis, and monitor key security trends through a premium dashboard.</p>
+            <div class="hero-actions">
+              <button id="hero-analyze" class="primary-btn">Analyze Logs</button>
+              <button id="export-csv" class="secondary-btn">Export CSV</button>
+              <button id="export-pdf" class="secondary-btn">Export PDF</button>
+            </div>
+          </div>
+          <div class="hero-metric">
+            <div class="pulse-ring"></div>
+            <div class="hero-score">
+              <span id="hero-signal">0%</span>
+              <p>Threat confidence</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats-grid">
+          <article class="stat-card glass-card">
+            <p>Total Logs</p>
+            <h3 id="stat-total">0</h3>
+          </article>
+          <article class="stat-card glass-card">
+            <p>Safe Logs</p>
+            <h3 id="stat-safe">0</h3>
+          </article>
+          <article class="stat-card glass-card">
+            <p>Warning Logs</p>
+            <h3 id="stat-warning">0</h3>
+          </article>
+          <article class="stat-card glass-card">
+            <p>Critical Threats</p>
+            <h3 id="stat-critical">0</h3>
+          </article>
+        </section>
+
+        <section class="content-grid">
+          <article id="upload-section" class="glass-card panel-card">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Upload</p>
+                <h3>Log Intake</h3>
+              </div>
+              <button id="analyze-btn" class="primary-btn">Analyze Logs</button>
+            </div>
+
+            <div id="dropzone" class="dropzone">
+              <input id="file-input" type="file" accept=".csv" hidden />
+              <div class="dropzone-icon">⬆️</div>
+              <h4>Drop CSV logs here</h4>
+              <p>Or click to browse securely</p>
+              <span id="selected-file">No file selected</span>
+            </div>
+
+            <div class="progress-bar">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <p id="progress-label" class="progress-label">Ready for analysis</p>
+          </article>
+
+          <article class="glass-card panel-card">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Visuals</p>
+                <h3>Threat Distribution</h3>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="threatChart"></canvas>
+            </div>
+          </article>
+        </section>
+
+        <section class="content-grid lower-grid">
+          <article id="results-section" class="glass-card panel-card">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Investigations</p>
+                <h3>Log Intelligence</h3>
+              </div>
+              <div class="filters">
+                <input id="search-input" type="text" placeholder="Search logs" />
+
+                <!-- Native selects are kept for accessibility and event hooks but visually hidden.
+                     Custom dropdowns below provide a unique, consistent UI across browsers. -->
+                <select id="severity-filter" class="visually-hidden">
+                  <option value="all">All Severity</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+
+                <div class="custom-dropdown" data-target="severity-filter" aria-hidden="false">
+                  <button type="button" class="custom-dropdown-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="severity-filter-list" role="combobox">All Severity</button>
+                  <ul id="severity-filter-list" class="custom-dropdown-list" role="listbox" aria-labelledby="severity-filter-label">
+                    <li role="option" aria-selected="false" data-value="all">All Severity</li>
+                    <li role="option" aria-selected="false" data-value="low">Low</li>
+                    <li role="option" aria-selected="false" data-value="medium">Medium</li>
+                    <li role="option" aria-selected="false" data-value="high">High</li>
+                  </ul>
+                </div>
+
+                <select id="sort-filter" class="visually-hidden">
+                  <option value="default">Default</option>
+                  <option value="severity">Severity</option>
+                  <option value="time">Time</option>
+                  <option value="label">Label</option>
+                </select>
+
+                <div class="custom-dropdown" data-target="sort-filter" aria-hidden="false">
+                  <button type="button" class="custom-dropdown-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sort-filter-list" role="combobox">Default</button>
+                  <ul id="sort-filter-list" class="custom-dropdown-list" role="listbox" aria-labelledby="sort-filter-label">
+                    <li role="option" aria-selected="false" data-value="default">Default</li>
+                    <li role="option" aria-selected="false" data-value="severity">Severity</li>
+                    <li role="option" aria-selected="false" data-value="time">Time</li>
+                    <li role="option" aria-selected="false" data-value="label">Label</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Label</th>
+                    <th>Source</th>
+                    <th>Severity</th>
+                    <th>Message</th>
+                  </tr>
+                </thead>
+                <tbody id="results-body"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="glass-card panel-card">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Timeline</p>
+                <h3>Recent Threat Activity</h3>
+              </div>
+            </div>
+            <ul id="timeline" class="timeline"></ul>
+          </article>
+        </section>
+
+        <section class="incident-section">
+          <article class="glass-card panel-card">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Incident Queue</p>
+                <h3>Priority Alerts</h3>
+              </div>
+            </div>
+            <div id="incident-feed" class="incident-feed"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <div id="settings-overlay" class="settings-overlay"></div>
+    <aside id="settings-panel" class="settings-panel glass-card">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Preferences</p>
+          <h3>Application Settings</h3>
+        </div>
+        <button id="close-settings" class="ghost-btn">Close</button>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-row">
+          <div>
+            <h4>Dark Mode</h4>
+            <p>Switch between dark and lighter surfaces.</p>
+          </div>
+          <label class="switch">
+            <input id="theme-toggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <h4>Auto Refresh</h4>
+            <p>Keep monitoring fresh after every upload.</p>
+          </div>
+          <span id="theme-label" class="pill safe">Dark</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="toast-container"></div>
+    <div id="live-region" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+    <footer class="footer">
+      <p>ThreatLens • AI-Based Security Log Analyzer • Built for modern SOC workflows</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
   </body>
 </html>

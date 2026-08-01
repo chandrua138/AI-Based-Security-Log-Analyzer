@@ -15,7 +15,7 @@ A lightweight Flask-based security log analyzer that ingests CSV log records, fl
 - templates/: HTML UI
 - static/: CSS styling
 - logs/sample_logs.csv: sample dataset
-
+http://127.0.0.1:5000/
 ## Setup
 1. Create and activate a virtual environment if desired.
 2. Install dependencies:

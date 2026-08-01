@@ -1,0 +1,25 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 2rem auto;
+  max-width: 800px;
+  line-height: 1.6;
+  color: #222;
+}
+
+main {
+  background: #f5f7fa;
+  padding: 2rem;
+  border-radius: 12px;
+}
+
+button, input[type="file"] {
+  margin-top: 0.75rem;
+  padding: 0.6rem 1rem;
+}
+
+.card {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: white;
+}

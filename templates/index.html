@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Security Log Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <main>
+      <h1>AI-Based Security Log Analyzer</h1>
+      <p>Upload a CSV file containing security events and review anomaly predictions.</p>
+
+      <form id="upload-form" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".csv" />
+        <button type="submit">Analyze Logs</button>
+      </form>
+
+      <button id="train-btn" type="button">Train Model</button>
+      <div id="summary"></div>
+      <div id="results"></div>
+    </main>
+
+    <script>
+      const form = document.getElementById('upload-form');
+      const results = document.getElementById('results');
+      const summary = document.getElementById('summary');
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const formData = new FormData(form);
+        const response = await fetch('/analyze', { method: 'POST', body: formData });
+        const data = await response.json();
+        summary.innerHTML = `<h2>Summary</h2><p>Total: ${data.summary.total} | Suspicious: ${data.summary.suspicious} | Normal: ${data.summary.normal}</p>`;
+        results.innerHTML = '<h2>Analysis Results</h2>' + data.results.map(item => `<div class="card"><strong>${item.label}</strong> - ${item.source} - ${item.message}</div>`).join('');
+      });
+
+      document.getElementById('train-btn').addEventListener('click', async () => {
+        const response = await fetch('/train');
+        const data = await response.json();
+        summary.innerHTML = `<p>${data.status}: ${data.saved_to}</p>`;
+        results.innerHTML = '';
+      });
+    </script>
+  </body>
+</html>

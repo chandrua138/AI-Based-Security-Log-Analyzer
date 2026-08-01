@@ -1,0 +1,6 @@
+timestamp,source,severity,message
+2026-08-01T08:00:00,auth,high,Failed login attempt from unknown host
+2026-08-01T08:05:00,web,low,User visited home page
+2026-08-01T08:10:00,auth,medium,Password reset requested by admin
+2026-08-01T08:15:00,syslog,high,Unexpected privilege escalation detected
+2026-08-01T08:20:00,web,low,Normal browsing activity
